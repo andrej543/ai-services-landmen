@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Authverta — AI-Native Land Services for Oil &amp; Gas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0b0d0e;
+    --bg-elev: #121517;
+    --bg-card: #161a1d;
+    --line: #22272b;
+    --line-bright: #30373c;
+    --text: #e6e9ec;
+    --text-dim: #9aa3aa;
+    --text-dimmer: #5c656c;
+    --accent: #d4ff3a;
+    --accent-dim: #8fa626;
+    --warn: #ff7a45;
+    --ok: #5ed4a3;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "IBM Plex Sans", sans-serif;
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .mono { font-family: "IBM Plex Mono", monospace; font-weight: 400; }
+  a { color: inherit; text-decoration: none; }
+  ::selection { background: var(--accent); color: var(--bg); }
+
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 80px 80px;
+    opacity: 0.35;
+    mask-image: radial-gradient(ellipse at 50% 30%, black 0%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 30%, black 0%, transparent 75%);
+  }
+
+  .bg-scan {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 3px,
+      rgba(255,255,255,0.008) 3px,
+      rgba(255,255,255,0.008) 4px
+    );
+  }
+
+  main { position: relative; z-index: 2; }
+
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 50;
+    background: rgba(11, 13, 14, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    height: 56px;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 32px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+  }
+
+  .brand-sq {
+    width: 18px; height: 18px;
+    background: var(--accent);
+    position: relative;
+    display: inline-block;
+  }
+  .brand-sq::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    background: var(--bg);
+  }
+
+  .brand-name {
+    font-family: "IBM Plex Sans", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .brand-name .inc {
+    color: var(--text-dimmer);
+    font-weight: 400;
+    margin-left: 4px;
+  }
+
+  .nav-path {
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+  .nav-path .slash { color: var(--text-dimmer); margin: 0 8px; }
+  .nav-path .cursor {
+    display: inline-block;
+    width: 7px; height: 14px;
+    background: var(--accent);
+    vertical-align: -2px;
+    margin-left: 4px;
+    animation: blink 1.1s steps(2) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .nav-spacer { flex: 1; }
+
+  .nav-links {
+    display: flex;
+    gap: 24px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .nav-links a { transition: color 0.15s; }
+  .nav-links a:hover { color: var(--accent); }
+
+  .nav-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-dim);
+    padding-left: 16px;
+    border-left: 1px solid var(--line);
+    height: 24px;
+  }
+  .dot-live {
+    width: 7px; height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulseDot 2s ease-in-out infinite;
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .hero {
+    padding: 120px 24px 80px;
+    max-width: 1440px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .hero-meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    margin-bottom: 56px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+  }
+  .hero-meta > div {
+    background: var(--bg);
+    padding: 14px 18px;
+  }
+  .hero-meta .k { color: var(--text-dimmer); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .hero-meta .v { color: var(--text); font-size: 13px; font-weight: 500; }
+  .hero-meta .v.hl { color: var(--accent); }
+
+  h1.hero-title {
+    font-family: "IBM Plex Sans", sans-serif;
+    font-weight: 500;
+    font-size: clamp(44px, 6.5vw, 92px);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    color: var(--text);
+    max-width: 1200px;
+    margin-bottom: 48px;
+  }
+  h1.hero-title .mute { color: var(--text-dim); font-weight: 300; }
+  h1.hero-title .hl {
+    color: var(--accent);
+    font-weight: 500;
+    position: relative;
+    display: inline-block;
+  }
+  h1.hero-title .hl::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -4px;
+    height: 2px;
+    background: var(--accent);
+    opacity: 0.4;
+  }
+
+  .hero-body {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 80px;
+    align-items: end;
+  }
+
+  .hero-desc {
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--text-dim);
+    max-width: 560px;
+  }
+  .hero-desc strong { color: var(--text); font-weight: 500; }
+
+  .hero-cta {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+  }
+  .hero-cta .prompt { color: var(--text-dimmer); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    border: 1px solid var(--accent);
+    padding: 14px 20px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+  }
+  .btn-primary:hover {
+    background: var(--text);
+    border-color: var(--text);
+  }
+  .btn-primary .caret { transition: transform 0.15s; }
+  .btn-primary:hover .caret { transform: translateX(3px); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--line-bright);
+    padding: 14px 20px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+  }
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  button.btn-primary,
+  button.btn-secondary {
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .modal-root {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .modal-root[hidden] { display: none !important; }
+
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 6, 7, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .modal-panel {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    max-height: min(90vh, 720px);
+    overflow: auto;
+    border: 1px solid var(--line-bright);
+    background: var(--bg-elev);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+  }
+
+  .modal-panel-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 22px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-card);
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    color: var(--text-dimmer);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .modal-panel-head strong {
+    display: block;
+    font-family: "IBM Plex Sans", sans-serif;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text);
+    text-transform: none;
+    letter-spacing: -0.02em;
+    margin-top: 6px;
+  }
+
+  .modal-close {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--line-bright);
+    background: var(--bg);
+    color: var(--text-dim);
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .modal-close:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .modal-body {
+    padding: 24px 22px 28px;
+  }
+
+  .wl-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .wl-field label {
+    display: block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px;
+    color: var(--text-dimmer);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+  .wl-field label .req { color: var(--warn); margin-left: 2px; }
+  .wl-field input,
+  .wl-field textarea {
+    width: 100%;
+    border: 1px solid var(--line-bright);
+    background: var(--bg);
+    color: var(--text);
+    font-family: "IBM Plex Sans", sans-serif;
+    font-size: 15px;
+    padding: 12px 14px;
+    border-radius: 0;
+    transition: border-color 0.15s;
+  }
+  .wl-field input:focus,
+  .wl-field textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .wl-field textarea { min-height: 88px; resize: vertical; }
+
+  .wl-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .wl-actions .btn-primary { width: 100%; justify-content: center; }
+  .wl-error {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    color: var(--warn);
+    padding: 10px 12px;
+    border: 1px solid rgba(255, 122, 69, 0.45);
+    background: rgba(255, 122, 69, 0.08);
+    display: none;
+  }
+  .wl-error.show { display: block; }
+
+  .wl-success {
+    text-align: center;
+    padding: 32px 20px 40px;
+  }
+  .wl-success .ok-ring {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 24px;
+    border: 2px solid var(--ok);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 32px;
+    color: var(--ok);
+    box-shadow: 0 0 24px rgba(94, 212, 163, 0.25);
+  }
+  .wl-success h3 {
+    font-family: "IBM Plex Sans", sans-serif;
+    font-weight: 500;
+    font-size: 24px;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+  .wl-success p {
+    color: var(--text-dim);
+    font-size: 15px;
+    line-height: 1.55;
+    max-width: 360px;
+    margin: 0 auto 28px;
+  }
+  .wl-success .mono-note {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    color: var(--text-dimmer);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .hero-terminal {
+    margin-top: 80px;
+    border: 1px solid var(--line-bright);
+    background: var(--bg-elev);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .term-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-card);
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .term-dots { display: flex; gap: 6px; }
+  .term-dots i {
+    width: 11px; height: 11px; border-radius: 50%;
+    background: var(--line-bright);
+  }
+  .term-title { margin-left: 8px; color: var(--text-dimmer); }
+  .term-meta { margin-left: auto; color: var(--text-dimmer); font-size: 10px; }
+
+  .term-body {
+    padding: 20px 22px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text-dim);
+    min-height: 220px;
+    position: relative;
+  }
+  .term-body .p { color: var(--accent); user-select: none; }
+  .term-body .cmd { color: var(--text); }
+  .term-body .out { color: var(--text-dim); }
+  .term-body .ok { color: var(--ok); }
+  .term-body .meta { color: var(--text-dimmer); }
+  .term-body .wait::after {
+    content: "▊";
+    color: var(--accent);
+    animation: blink 1.1s steps(2) infinite;
+    margin-left: 2px;
+  }
+
+  section {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 100px 24px;
+    position: relative;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed var(--line-bright);
+    margin-bottom: 48px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    color: var(--text-dimmer);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .section-head .idx { color: var(--accent); }
+
+  h2.section-title {
+    font-family: "IBM Plex Sans", sans-serif;
+    font-weight: 500;
+    font-size: clamp(32px, 4.2vw, 54px);
+    line-height: 1.02;
+    letter-spacing: -0.028em;
+    color: var(--text);
+    margin-bottom: 48px;
+    max-width: 900px;
+  }
+  h2.section-title .mute { color: var(--text-dim); font-weight: 300; }
+  h2.section-title .hl { color: var(--accent); }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .stat {
+    background: var(--bg);
+    padding: 36px 32px 40px;
+    position: relative;
+    transition: background 0.2s;
+  }
+  .stat:hover { background: var(--bg-elev); }
+
+  .stat-corner {
+    position: absolute;
+    top: 14px; right: 14px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px;
+    color: var(--text-dimmer);
+    letter-spacing: 0.1em;
+  }
+
+  .stat-num {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 72px;
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .stat-num .suffix {
+    font-size: 28px;
+    color: var(--accent-dim);
+  }
+  .stat-label {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 24px;
+  }
+  .stat-body h3 {
+    font-family: "IBM Plex Sans", sans-serif;
+    font-weight: 500;
+    font-size: 22px;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+  .stat-body p {
+    color: var(--text-dim);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .arch {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .arch-copy p {
+    color: var(--text-dim);
+    font-size: 16px;
+    line-height: 1.65;
+    margin-bottom: 20px;
+    max-width: 520px;
+  }
+  .arch-copy p strong { color: var(--text); font-weight: 500; }
+  .arch-copy .tag {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 16px;
+    display: inline-block;
+  }
+
+  .arch-vis {
+    border: 1px solid var(--line-bright);
+    background: var(--bg-elev);
+    padding: 32px;
+    position: relative;
+  }
+
+  .arch-vis::before {
+    content: "AUTHVERTA / PIPELINE.v3";
+    position: absolute;
+    top: -10px; left: 16px;
+    background: var(--bg);
+    padding: 0 8px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px;
+    color: var(--text-dimmer);
+    letter-spacing: 0.12em;
+  }
+
+  .arch-node {
+    background: var(--bg);
+    border: 1px solid var(--line-bright);
+    padding: 14px 16px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    display: grid;
+    grid-template-columns: 20px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .arch-node.agent { border-left: 2px solid var(--accent); }
+  .arch-node.human { border-left: 2px solid var(--warn); }
+  .arch-node.out { border-left: 2px solid var(--ok); }
+
+  .arch-node .ico {
+    width: 18px; height: 18px;
+    border: 1px solid currentColor;
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+  }
+  .arch-node.agent .ico { color: var(--accent); }
+  .arch-node.human .ico { color: var(--warn); }
+  .arch-node.out .ico { color: var(--ok); }
+
+  .arch-node .lbl { color: var(--text); }
+  .arch-node .lbl .sub { color: var(--text-dimmer); font-size: 10px; display: block; margin-top: 2px; }
+  .arch-node .meta { color: var(--text-dimmer); font-size: 10px; }
+
+  .arch-sep {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0 6px 30px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px;
+    color: var(--text-dimmer);
+  }
+  .arch-sep::before {
+    content: "│";
+    color: var(--line-bright);
+  }
+
+  .about-wrap {
+    border: 1px solid var(--line);
+    background: var(--bg-elev);
+    padding: 60px;
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 80px;
+  }
+  .about-wrap h2 { margin-bottom: 0; }
+
+  .about-copy p {
+    color: var(--text-dim);
+    font-size: 17px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+  .about-copy p strong { color: var(--text); font-weight: 500; }
+
+  .about-kv {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+  }
+  .about-kv .k {
+    color: var(--text-dimmer);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 10px;
+    margin-bottom: 4px;
+  }
+  .about-kv .v { color: var(--text); }
+
+  .avail {
+    border: 1px solid var(--line-bright);
+    background: var(--bg-elev);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .avail-head {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 16px;
+    align-items: center;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-card);
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .avail-head .pill {
+    background: rgba(255, 122, 69, 0.1);
+    border: 1px solid rgba(255, 122, 69, 0.4);
+    color: var(--warn);
+    padding: 4px 10px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .avail-head .pill .dot {
+    width: 6px; height: 6px;
+    background: var(--warn);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--warn);
+  }
+  .avail-head .pill.pill-beta {
+    background: rgba(212, 255, 58, 0.08);
+    border-color: rgba(212, 255, 58, 0.45);
+    color: var(--accent);
+  }
+  .avail-head .pill.pill-beta .dot {
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .wl-link {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    color: var(--accent);
+    font: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .wl-link:hover { color: var(--text); }
+
+  .avail-body {
+    padding: 60px;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+
+  .avail-body h2 {
+    font-size: clamp(28px, 3.6vw, 44px);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    margin-bottom: 20px;
+  }
+  .avail-body p {
+    color: var(--text-dim);
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 28px;
+  }
+
+  .avail-log {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    padding: 18px 20px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    line-height: 1.85;
+  }
+  .avail-log .ts { color: var(--text-dimmer); margin-right: 10px; }
+  .avail-log .lv { display: inline-block; width: 38px; font-weight: 500; }
+  .avail-log .lv.info { color: var(--accent); }
+  .avail-log .lv.warn { color: var(--warn); }
+  .avail-log .lv.ok { color: var(--ok); }
+  .avail-log .msg { color: var(--text-dim); }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 80px 24px 32px;
+    max-width: 1440px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+
+  .foot-main {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 80px;
+    padding-bottom: 60px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .foot-main h2 {
+    font-family: "IBM Plex Sans", sans-serif;
+    font-weight: 500;
+    font-size: clamp(36px, 4.6vw, 68px);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin-bottom: 16px;
+  }
+  .foot-main h2 .hl { color: var(--accent); }
+  .foot-main p {
+    color: var(--text-dim);
+    max-width: 420px;
+    font-size: 15px;
+  }
+
+  .contact-box {
+    border: 1px solid var(--line-bright);
+    padding: 28px;
+    background: var(--bg-elev);
+    font-family: "IBM Plex Mono", monospace;
+  }
+  .contact-box .label {
+    font-size: 10px;
+    color: var(--text-dimmer);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 12px;
+  }
+  .contact-box a.email {
+    display: block;
+    font-size: 22px;
+    color: var(--accent);
+    margin-bottom: 20px;
+    word-break: break-all;
+    transition: color 0.15s;
+  }
+  .contact-box a.email:hover { color: var(--text); }
+  .contact-box .loc {
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .contact-box .loc .place {
+    color: var(--text);
+    font-size: 15px;
+    display: block;
+    margin-top: 4px;
+  }
+
+  .foot-base {
+    padding-top: 28px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    color: var(--text-dimmer);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .foot-base .sys {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .foot-base .sys .d {
+    width: 6px; height: 6px;
+    background: var(--ok);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--ok);
+  }
+
+  @media (max-width: 960px) {
+    nav { padding: 0 14px; gap: 14px; }
+    .nav-path, .nav-links { display: none; }
+    .hero { padding: 96px 14px 60px; }
+    .hero-meta { grid-template-columns: repeat(2, 1fr); }
+    .hero-body { grid-template-columns: 1fr; gap: 40px; }
+    section { padding: 64px 14px; }
+    .stats { grid-template-columns: 1fr; }
+    .arch { grid-template-columns: 1fr; gap: 40px; }
+    .about-wrap { grid-template-columns: 1fr; gap: 40px; padding: 32px; }
+    .avail-body { grid-template-columns: 1fr; padding: 32px; gap: 32px; }
+    .foot-main { grid-template-columns: 1fr; gap: 32px; }
+    .stat-num { font-size: 56px; }
+    footer { padding: 48px 14px 24px; }
+  }
+
+  .rv { opacity: 0; transform: translateY(12px); transition: opacity 0.7s ease-out, transform 0.7s ease-out; }
+  .rv.in { opacity: 1; transform: translateY(0); }
+  .d1 { transition-delay: 0.06s; }
+  .d2 { transition-delay: 0.12s; }
+  .d3 { transition-delay: 0.18s; }
+  .d4 { transition-delay: 0.24s; }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-scan"></div>
+
+<nav>
+  <div class="brand">
+    <span class="brand-sq"></span>
+    <span class="brand-name">authverta<span class="inc">, inc</span></span>
+  </div>
+  <div class="nav-path mono">
+    ~<span class="slash">/</span>services<span class="slash">/</span>land<span class="slash">/</span>oil-gas<span class="cursor"></span>
+  </div>
+  <div class="nav-spacer"></div>
+  <div class="nav-links mono">
+    <a href="#capabilities">capabilities</a>
+    <a href="#pipeline">pipeline</a>
+    <a href="#about">about</a>
+    <a href="#status">status</a>
+  </div>
+  <div class="nav-status mono">
+    <span class="dot-live"></span>
+    <span>private beta</span>
+  </div>
+</nav>
+
+<main>
+
+<section class="hero">
+  <div class="hero-meta rv">
+    <div>
+      <div class="k">sector</div>
+      <div class="v">oil &amp; gas</div>
+    </div>
+    <div>
+      <div class="k">hq</div>
+      <div class="v">houston, tx</div>
+    </div>
+    <div>
+      <div class="k">model</div>
+      <div class="v">ai-native · hitl</div>
+    </div>
+    <div>
+      <div class="k">status</div>
+      <div class="v hl">private beta</div>
+    </div>
+  </div>
+
+  <h1 class="hero-title rv d1">
+    Land services,<br/>
+    <span class="mute">run on</span> <span class="hl">AI agents</span>.<br/>
+    <span class="mute">Reviewed by</span> landmen.
+  </h1>
+
+  <div class="hero-body">
+    <p class="hero-desc rv d2">
+      Authverta is a Houston-based land services firm for oil &amp; gas. Our workflows are executed end-to-end by AI agents and signed off by experienced landmen. The result: <strong>faster turnarounds, fewer errors, lower fees</strong> — without compromising on the review that clients actually care about.
+    </p>
+
+    <div class="hero-cta rv d3">
+      <div class="prompt">$ contact --existing-relationship</div>
+      <a href="mailto:inquiries@authverta.com" class="btn-primary">
+        inquiries@authverta.com
+        <span class="caret">→</span>
+      </a>
+      <a href="#status" class="btn-secondary">
+        private beta waitlist
+        <span>↓</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-terminal rv d4">
+    <div class="term-head">
+      <div class="term-dots"><i></i><i></i><i></i></div>
+      <span class="term-title">authverta — pipeline.run · mineral-title</span>
+      <span class="term-meta">pid 8841 · houston-01</span>
+    </div>
+    <div class="term-body">
+      <div><span class="p">$</span> <span class="cmd">authverta run title-chain --project PRJ-240 --lookback 60y</span></div>
+      <div><span class="out">▸ ingesting county records ...................... <span class="ok">OK</span>  &nbsp;<span class="meta">12,418 instruments</span></span></div>
+      <div><span class="out">▸ extracting grantor/grantee pairs .............. <span class="ok">OK</span>  &nbsp;<span class="meta">3,204 parties</span></span></div>
+      <div><span class="out">▸ normalizing legal descriptions ................ <span class="ok">OK</span>  &nbsp;<span class="meta">1,112 tracts</span></span></div>
+      <div><span class="out">▸ building chain of title ....................... <span class="ok">OK</span>  &nbsp;<span class="meta">elapsed 4m 12s</span></span></div>
+      <div><span class="out">▸ flagging curative items ....................... <span class="ok">OK</span>  &nbsp;<span class="meta">14 flagged</span></span></div>
+      <div><span class="out">▸ queueing for landman review ................... <span class="ok">OK</span></span></div>
+      <div><span class="p">$</span> <span class="cmd wait">authverta review assign --landman on-call </span></div>
+    </div>
+  </div>
+</section>
+
+<section id="capabilities">
+  <div class="section-head">
+    <span class="idx">/01</span>
+    <span>differentiators</span>
+    <span style="margin-left:auto;">3 items</span>
+  </div>
+  <h2 class="section-title">
+    Three outcomes clients measure <span class="hl">on day one.</span>
+  </h2>
+
+  <div class="stats">
+    <div class="stat rv">
+      <div class="stat-corner mono">#01 · SPEED</div>
+      <div class="stat-num">5<span class="suffix">×</span></div>
+      <div class="stat-label">faster turnaround</div>
+      <div class="stat-body">
+        <h3>Projects shipped in days, not weeks.</h3>
+        <p>Agents run retrieval, extraction, chain-building, and reporting in parallel across every tract. Timelines that used to wait on land now wait on something else.</p>
+      </div>
+    </div>
+
+    <div class="stat rv d1">
+      <div class="stat-corner mono">#02 · QUALITY</div>
+      <div class="stat-num">0<span class="suffix">.errors</span></div>
+      <div class="stat-label">deterministic qc</div>
+      <div class="stat-body">
+        <h3>Machine-precision checks before a human looks.</h3>
+        <p>Every deliverable passes cross-validation against source documents. Landmen focus on edge cases and judgment — not hunting for transposed section numbers.</p>
+      </div>
+    </div>
+
+    <div class="stat rv d2">
+      <div class="stat-corner mono">#03 · COST</div>
+      <div class="stat-num">−60<span class="suffix">%</span></div>
+      <div class="stat-label">vs. legacy fees</div>
+      <div class="stat-body">
+        <h3>Priced to the new cost structure, not the old one.</h3>
+        <p>Automation removes the hours that drive traditional billing. We pass the savings through — meaningfully below legacy land-services rates.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pipeline">
+  <div class="section-head">
+    <span class="idx">/02</span>
+    <span>architecture</span>
+    <span style="margin-left:auto;">human-in-the-loop</span>
+  </div>
+
+  <div class="arch">
+    <div class="arch-copy rv">
+      <span class="tag">// how it runs</span>
+      <h2 class="section-title" style="margin-bottom: 24px;">AI-native, with humans where it counts.</h2>
+      <p>
+        <strong>AI-first doesn't mean AI-only.</strong> Agents handle the mechanical work — pulling documents, parsing instruments, reconciling legals, drafting reports. That's the stuff software beats humans on for speed and consistency.
+      </p>
+      <p>
+        Every output is then reviewed and signed off by a licensed landman with decades of oil &amp; gas experience. Clients get the throughput of a platform with the accountability of a boutique firm.
+      </p>
+    </div>
+
+    <div class="arch-vis rv d2">
+      <div class="arch-node agent">
+        <span class="ico">▶</span>
+        <span class="lbl">agent.ingest
+          <span class="sub">county records, plats, unit agreements</span>
+        </span>
+        <span class="meta">t+0</span>
+      </div>
+      <div class="arch-sep">parallel · 12 workers</div>
+
+      <div class="arch-node agent">
+        <span class="ico">▶</span>
+        <span class="lbl">agent.extract
+          <span class="sub">grantor/grantee · legal descriptions · dates</span>
+        </span>
+        <span class="meta">t+3m</span>
+      </div>
+      <div class="arch-sep">deterministic pass</div>
+
+      <div class="arch-node agent">
+        <span class="ico">▶</span>
+        <span class="lbl">agent.build_chain
+          <span class="sub">mineral / surface / rights-of-way</span>
+        </span>
+        <span class="meta">t+8m</span>
+      </div>
+      <div class="arch-sep">qc gate · cross-validate</div>
+
+      <div class="arch-node human">
+        <span class="ico">◆</span>
+        <span class="lbl">landman.review
+          <span class="sub">licensed · named · accountable</span>
+        </span>
+        <span class="meta">signoff</span>
+      </div>
+      <div class="arch-sep">audit trail appended</div>
+
+      <div class="arch-node out">
+        <span class="ico">✓</span>
+        <span class="lbl">deliver.client
+          <span class="sub">report · exhibits · source set</span>
+        </span>
+        <span class="meta">done</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="section-head">
+    <span class="idx">/03</span>
+    <span>about</span>
+    <span style="margin-left:auto;">company</span>
+  </div>
+
+  <div class="about-wrap">
+    <div>
+      <h2 class="section-title" style="font-size: clamp(28px, 3.4vw, 42px);">
+        New venture. <span class="mute">Operators</span> + <span class="hl">engineers</span>.
+      </h2>
+    </div>
+    <div>
+      <div class="about-copy">
+        <p>
+          <strong>Authverta is a new project</strong> from several industry veterans who partnered with technologists to radically automate the workflows in the land services industry.
+        </p>
+        <p>
+          Our founders spent careers building title chains, running diligence, and curing defects across the major U.S. basins. They started Authverta because the tooling finally caught up to the ambition: the work that used to need a room full of abstractors now runs on a pipeline — and they knew exactly what to point it at.
+        </p>
+      </div>
+      <div class="about-kv">
+        <div>
+          <div class="k">founded by</div>
+          <div class="v">land services veterans</div>
+        </div>
+        <div>
+          <div class="k">built with</div>
+          <div class="v">applied-ai engineers</div>
+        </div>
+        <div>
+          <div class="k">headquartered</div>
+          <div class="v">houston, texas</div>
+        </div>
+        <div>
+          <div class="k">focus</div>
+          <div class="v">oil &amp; gas operators</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="status">
+  <div class="section-head">
+    <span class="idx">/04</span>
+    <span>private beta</span>
+    <span style="margin-left:auto;">updated live</span>
+  </div>
+
+  <div class="avail">
+    <div class="avail-head">
+      <span class="pill pill-beta"><span class="dot"></span>PRIVATE BETA</span>
+      <span>waitlist · invite-first onboarding</span>
+      <span>region: north america · sector: oil &amp; gas</span>
+    </div>
+
+    <div class="avail-body">
+      <div>
+        <h2 class="section-title" style="margin-bottom: 20px;">
+          Join the <span class="hl">private beta</span> waitlist.
+        </h2>
+        <p>
+          We're focused on existing operator relationships while we scale the pipeline. New slots open in controlled waves — starting with teams that fit how we run title and diligence today.
+        </p>
+        <p>
+          <strong>Tell us who you are and where you operate.</strong> We read every submission and reach out when we're ready to add the next cohort.
+        </p>
+        <button type="button" class="btn-primary js-open-waitlist" id="waitlist-open-status">
+          join the waitlist
+          <span class="caret">→</span>
+        </button>
+      </div>
+
+      <div class="avail-log">
+        <div><span class="ts">2026-04-22 09:14</span><span class="lv info">INFO</span><span class="msg">program.mode = PRIVATE_BETA</span></div>
+        <div><span class="ts">2026-04-22 09:14</span><span class="lv info">INFO</span><span class="msg">waitlist.accepting = true</span></div>
+        <div><span class="ts">2026-04-22 09:14</span><span class="lv warn">WARN</span><span class="msg">capacity limited · cohort invites only</span></div>
+        <div><span class="ts">2026-04-22 09:14</span><span class="lv ok">OK</span><span class="msg">existing clients &mdash; full coverage</span></div>
+        <div><span class="ts">2026-04-22 09:14</span><span class="lv info">INFO</span><span class="msg">next cohort &mdash; from waitlist queue</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div id="waitlist-modal" class="modal-root" hidden aria-hidden="true">
+  <div class="modal-backdrop" data-close-waitlist tabindex="-1"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="waitlist-modal-title">
+    <div class="modal-panel-head">
+      <div>
+        <span>authverta / waitlist</span>
+        <strong id="waitlist-modal-title">Request access</strong>
+      </div>
+      <button type="button" class="modal-close" data-close-waitlist aria-label="Close">×</button>
+    </div>
+
+    <div class="modal-body" id="waitlist-phase-form">
+      <p class="mono" style="font-size:12px;color:var(--text-dim);margin-bottom:20px;line-height:1.65;">
+        Private beta slots are limited. Share your contact and company details so we can place you in the queue.
+      </p>
+      <div class="wl-error" id="waitlist-error" role="alert"></div>
+      <form class="wl-form" id="waitlist-form" novalidate>
+        <div class="wl-field">
+          <label for="wl-fullName">Full name<span class="req" aria-hidden="true">*</span></label>
+          <input id="wl-fullName" name="fullName" type="text" autocomplete="name" required maxlength="200" />
+        </div>
+        <div class="wl-field">
+          <label for="wl-email">Email<span class="req" aria-hidden="true">*</span></label>
+          <input id="wl-email" name="email" type="email" autocomplete="email" required maxlength="200" />
+        </div>
+        <div class="wl-field">
+          <label for="wl-phone">Phone<span class="req" aria-hidden="true">*</span></label>
+          <input id="wl-phone" name="phone" type="tel" autocomplete="tel" required maxlength="40" />
+        </div>
+        <div class="wl-field">
+          <label for="wl-companyName">Company<span class="req" aria-hidden="true">*</span></label>
+          <input id="wl-companyName" name="companyName" type="text" autocomplete="organization" required maxlength="200" />
+        </div>
+        <div class="wl-field">
+          <label for="wl-roleTitle">Your role / title<span class="req" aria-hidden="true">*</span></label>
+          <input id="wl-roleTitle" name="roleTitle" type="text" autocomplete="organization-title" required maxlength="200" />
+        </div>
+        <div class="wl-field">
+          <label for="wl-notes">Basins, scope, or notes <span style="text-transform:none;letter-spacing:0;color:var(--text-dimmer);">(optional)</span></label>
+          <textarea id="wl-notes" name="notes" maxlength="2000" placeholder="e.g. Permian title runs, A&amp;D support, curative backlog…"></textarea>
+        </div>
+        <div class="wl-actions">
+          <button type="submit" class="btn-primary" id="waitlist-submit">
+            submit to waitlist
+            <span class="caret">→</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-body" id="waitlist-phase-success" hidden>
+      <div class="wl-success">
+        <div class="ok-ring" aria-hidden="true">✓</div>
+        <h3>You're on the list.</h3>
+        <p>We saved your details. When we expand the next private beta cohort, we'll reach out at the email you provided.</p>
+        <p class="mono-note">queue.status = confirmed</p>
+        <button type="button" class="btn-secondary" data-close-waitlist style="margin-top:8px;">close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer id="contact">
+  <div class="foot-main">
+    <div>
+      <div class="section-head" style="margin-bottom: 24px;">
+        <span class="idx">/05</span>
+        <span>contact</span>
+      </div>
+      <h2>Existing relationship? <span class="hl">Write us.</span></h2>
+      <p>Direct inquiries from operators our founders have worked with get routed straight to a partner. Everyone else can <button type="button" class="wl-link js-open-waitlist">join the waitlist</button>.</p>
+    </div>
+
+    <div class="contact-box">
+      <div class="label">// inquiries</div>
+      <a class="email" href="mailto:inquiries@authverta.com">inquiries@authverta.com</a>
+      <div class="loc">
+        headquarters
+        <span class="place">Houston, Texas</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot-base">
+    <div>© 2026 Authverta, Inc. · all rights reserved</div>
+    <div class="sys"><span class="d"></span>systems nominal · hou-01</div>
+  </div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+  (function () {
+    const modal = document.getElementById('waitlist-modal');
+    const phaseForm = document.getElementById('waitlist-phase-form');
+    const phaseSuccess = document.getElementById('waitlist-phase-success');
+    const form = document.getElementById('waitlist-form');
+    const errEl = document.getElementById('waitlist-error');
+    const submitBtn = document.getElementById('waitlist-submit');
+    const openers = document.querySelectorAll('.js-open-waitlist');
+
+    function showError(msg) {
+      errEl.textContent = msg || '';
+      errEl.classList.toggle('show', !!msg);
+    }
+
+    function openModal() {
+      modal.hidden = false;
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      showError('');
+      phaseForm.hidden = false;
+      phaseSuccess.hidden = true;
+      const first = form.querySelector('input');
+      if (first) first.focus();
+    }
+
+    function closeModal() {
+      modal.hidden = true;
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      form.reset();
+      showError('');
+      phaseForm.hidden = false;
+      phaseSuccess.hidden = true;
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = 'submit to waitlist <span class="caret">→</span>';
+    }
+
+    openers.forEach((el) => el.addEventListener('click', openModal));
+    modal.querySelectorAll('[data-close-waitlist]').forEach((el) => {
+      el.addEventListener('click', closeModal);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.hidden) closeModal();
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showError('');
+
+      const payload = {
+        fullName: document.getElementById('wl-fullName').value,
+        email: document.getElementById('wl-email').value,
+        phone: document.getElementById('wl-phone').value,
+        companyName: document.getElementById('wl-companyName').value,
+        roleTitle: document.getElementById('wl-roleTitle').value,
+        notes: document.getElementById('wl-notes').value,
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'submitting…';
+
+      try {
+        const res = await fetch('/api/waitlist', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showError(data.error || 'Something went wrong. Please try again.');
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = 'submit to waitlist <span class="caret">→</span>';
+          return;
+        }
+        phaseForm.hidden = true;
+        phaseSuccess.hidden = false;
+      } catch (_) {
+        showError('Network error. Check your connection and try again.');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = 'submit to waitlist <span class="caret">→</span>';
+      }
+    });
+  })();
+</script>
+
+</body>
+</html>
